@@ -4,7 +4,7 @@ import ttkbootstrap as tb   # pip install ttkbootstrap
 from ttkbootstrap.widgets import ToolTip
 from ttkbootstrap.constants import *
 
-from os import startfile, chdir
+from os import startfile, chdir, path
 from time import time
 from datetime import timedelta
 import threading
@@ -23,7 +23,7 @@ class GUI:
         try: # Detects if you´re using the .exe file or running with an IDE
             chdir('_internal/assets')
         except:
-            pass
+            chdir(path.join(path.dirname(path.dirname(path.abspath(__file__))), 'assets'))
 
         # Creates a log file, so it doesn't need to open a terminal.
         logging.basicConfig(filename='session.log', filemode='w', encoding='utf-8', level=logging.INFO) # Standard

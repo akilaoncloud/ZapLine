@@ -1,5 +1,5 @@
 selenium
 requests
-ttkbootstrap
+ttkbootstrap==1.20.2
 openpyxl
 pillow
