@@ -15,7 +15,7 @@ SHEET_PATH = 'sheet.xlsx'
 ICON_PATH = 'zapline.ico'
 
     # Remote Selectors (GitHub Raw / Gist URL for selectors.json)
-REMOTE_SELECTORS_URL = ''
+REMOTE_SELECTORS_URL = 'https://raw.githubusercontent.com/akilaoncloud/ZapLine/refs/heads/main/selectors.json'
 SELECTORS_TIMEOUT = 3 # Fast network timeout in seconds
 
     # Media Types
