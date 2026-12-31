@@ -166,32 +166,57 @@ class Browser:
         text_field.click()
 
     def insertAttachment(self, path, type):
-        attach_btt = _wait_for_selector(
-            wait,
-            EC.any_of(
-                EC.element_to_be_clickable((By.CSS_SELECTOR, ATTACH_PLUS_BUTTON[0])),
-                EC.element_to_be_clickable((By.CSS_SELECTOR, ATTACH_PLUS_BUTTON[1]))
-            ),
-            'ATTACH_PLUS_BUTTON',
-            ATTACH_PLUS_BUTTON,
-        )
-        humanWait(speed)
-        attach_btt.click()
-        humanWait(speed)
+        # Bloqueia a janela nativa de seleção de arquivos SOMENTE durante este método
+        driver.execute_script("""
+            window.zaplineBloquear = true;
+            if (!window.zaplineInstalado) {
+                window.zaplineInstalado = true;
+                document.addEventListener('click', (e) => {
+                    if (window.zaplineBloquear && e.target && e.target.matches && e.target.matches('input[type="file"]')) {
+                        e.preventDefault();
+                    }
+                }, true);
+                const origClick = HTMLInputElement.prototype.click;
+                HTMLInputElement.prototype.click = function () {
+                    if (window.zaplineBloquear && this.type === 'file') return;
+                    return origClick.apply(this, arguments);
+                };
+            }
+        """)
 
-        match type:
-            case 1:
-                _wait_for_selector(wait, EC.visibility_of_element_located((By.CSS_SELECTOR, IMG_VID_CATEGORY_BUTTON)), 'IMG_VID_CATEGORY_BUTTON', IMG_VID_CATEGORY_BUTTON).click()
-                humanWait(speed)
-                _wait_for_selector(wait, EC.presence_of_element_located((By.CSS_SELECTOR, IMG_VID_INPUT)), 'IMG_VID_INPUT', IMG_VID_INPUT).send_keys(path)
-            case 2:
-                _wait_for_selector(wait, EC.visibility_of_element_located((By.CSS_SELECTOR, AUDIO_CATEGORY_BUTTON)), 'AUDIO_CATEGORY_BUTTON', AUDIO_CATEGORY_BUTTON).click()
-                humanWait(speed)
-                _wait_for_selector(wait, EC.presence_of_element_located((By.CSS_SELECTOR, AUDIO_INPUT)), 'AUDIO_INPUT', AUDIO_INPUT).send_keys(path)
-            case 3:
-                _wait_for_selector(wait, EC.visibility_of_element_located((By.CSS_SELECTOR, FILE_CATEGORY_BUTTON)), 'FILE_CATEGORY_BUTTON', FILE_CATEGORY_BUTTON).click()
-                humanWait(speed)
-                _wait_for_selector(wait, EC.presence_of_element_located((By.CSS_SELECTOR, FILE_INPUT)), 'FILE_INPUT', FILE_INPUT).send_keys(path)
+        try:
+            attach_btt = _wait_for_selector(
+                wait,
+                EC.any_of(
+                    EC.element_to_be_clickable((By.CSS_SELECTOR, ATTACH_PLUS_BUTTON[0])),
+                    EC.element_to_be_clickable((By.CSS_SELECTOR, ATTACH_PLUS_BUTTON[1]))
+                ),
+                'ATTACH_PLUS_BUTTON',
+                ATTACH_PLUS_BUTTON,
+            )
+            humanWait(speed)
+            attach_btt.click()
+            humanWait(speed)
+
+            match type:
+                case 1:
+                    _wait_for_selector(wait, EC.visibility_of_element_located((By.CSS_SELECTOR, IMG_VID_CATEGORY_BUTTON)), 'IMG_VID_CATEGORY_BUTTON', IMG_VID_CATEGORY_BUTTON).click()
+                    humanWait(speed)
+                    _wait_for_selector(wait, EC.presence_of_element_located((By.CSS_SELECTOR, IMG_VID_INPUT)), 'IMG_VID_INPUT', IMG_VID_INPUT).send_keys(path)
+                case 2:
+                    _wait_for_selector(wait, EC.visibility_of_element_located((By.CSS_SELECTOR, AUDIO_CATEGORY_BUTTON)), 'AUDIO_CATEGORY_BUTTON', AUDIO_CATEGORY_BUTTON).click()
+                    humanWait(speed)
+                    _wait_for_selector(wait, EC.presence_of_element_located((By.CSS_SELECTOR, AUDIO_INPUT)), 'AUDIO_INPUT', AUDIO_INPUT).send_keys(path)
+                case 3:
+                    _wait_for_selector(wait, EC.visibility_of_element_located((By.CSS_SELECTOR, FILE_CATEGORY_BUTTON)), 'FILE_CATEGORY_BUTTON', FILE_CATEGORY_BUTTON).click()
+                    humanWait(speed)
+                    _wait_for_selector(wait, EC.presence_of_element_located((By.CSS_SELECTOR, FILE_INPUT)), 'FILE_INPUT', FILE_INPUT).send_keys(path)
+            
+        finally:
+            try:
+                driver.execute_script("window.zaplineBloquear = false;")
+            except Exception:
+                pass
 
     def sendIt(self, element, selector_name='SEND_BUTTON'):
         send_btt = _wait_for_selector(

@@ -6,7 +6,7 @@ WAIT_TIME = 10
 SYNC_TIME = 600
 
     # GUI Style
-VERSION = "v1.4.4"
+VERSION = "v1.4.5"
 GUI_TITLE = f'Zapline - {VERSION}'
 GUI_THEME = 'solar'
 
