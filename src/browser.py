@@ -87,6 +87,8 @@ class Browser:
             BrowserOptions.add_argument('--no-first-run') # Opens faster
             BrowserOptions.add_experimental_option('detach', True) # Doesn't quit even after the function end
             BrowserOptions.add_argument(f'--user-data-dir={PROFILE_DIR}') # Persists cookies/session between runs, keeping the WhatsApp login
+            BrowserOptions.add_argument('--disable-infobars')  # faixa do Chrome for Testing
+            BrowserOptions.add_experimental_option('excludeSwitches', ['enable-automation'])  # faixa de software automatizado
             BrowserService = Service()
 
             # Constructs the Browser (downloads Chrome for Testing on first run, then reuses the cached copy)

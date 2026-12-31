@@ -553,6 +553,8 @@ def main():
     options.add_argument('--start-maximized')
     options.add_argument('--no-first-run')
     options.add_argument(f'--user-data-dir={PROFILE_DIR}')
+    options.add_argument('--disable-infobars')
+    options.add_experimental_option('excludeSwitches', ['enable-automation'])
 
     driver = webdriver.Chrome(options=options, service=criar_servico())
     try:
