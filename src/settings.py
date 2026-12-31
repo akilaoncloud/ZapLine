@@ -1,49 +1,3 @@
-# DEFAULT WHATSAPP ELEMENT VALUES
-
-    # New chat and search bar
-NEW_CHAT = 'span[data-icon="new-chat-outline"]'
-
-SEARCH_BAR_CLEAN_BUTTON = '#app div[data-testid="new-chat-drawer"] div[dir="ltr"] button span[aria-hidden="true"]'
-SEARCH_BAR = '#app div[data-testid="new-chat-drawer"] input[role="textbox"]:not(div[id="side"] *)' # :not (select a div that is not inside of div[id="side"]) "*" means any element inside
-
-    # Contacts list
-CHAT_LIST = '#app div[data-testid="new-chat-drawer"] div[role="button"]' # Verifies if contact was found
-    
-    # Looking outside | No results found
-SEARCH_FAIL = '#app div[data-testid="new-chat-drawer"] div[data-testid="search-no-results-without-keyword-container"]'
-SEARCH_LOADING = '#app div[data-testid="new-chat-drawer"] span[data-testid="loading-spinner"]'
-SEARCH_OFFLINE = 'button[data-testid="retry-search"]'
-    
-    # Main text inputs
-MAIN_TEXT_INPUT = '#main > footer div[data-testid="conversation-compose-box-input"]'
-
-MAIN_SEND_BUTTON = [
-    '#main footer span[data-icon="wds-ic-send-filled"]',
-    '#main > footer div._ak1r span[data-icon="send"]'
-    ]
-    
-    # Clip icon - files to attach
-ATTACH_PLUS_BUTTON = [
-    'span[data-icon="plus-rounded"]',
-    'span[data-icon="plus"]'
-    ]
-
-IMG_VID_CATEGORY_BUTTON = '#app div[role="menu"] button[role="menuitem"]:nth-of-type(2)'
-IMG_VID_INPUT = 'input[accept="image/*,video/mp4,video/3gpp,video/quicktime,video/webm,video/x-matroska"]'
-
-AUDIO_CATEGORY_BUTTON = '#app div[role="menu"] button[role="menuitem"]:nth-of-type(4)'
-AUDIO_INPUT = 'input[accept="audio/wav,audio/mp3,audio/ogg,audio/aac,audio/mpeg"]'
-
-FILE_CATEGORY_BUTTON = '#app div[role="menu"] button[role="menuitem"]:nth-of-type(1)'
-FILE_INPUT = 'input[accept="*"]'
-    
-    # Text input after attaching a file
-ATTACHMENT_SEND_BUTTON = [
-    'span[data-icon="wds-ic-send-filled"]:not(#main footer *)',
-    '#app div.x1n2onr6.x5yr21d.x6ikm8r.x10wlt62.x17dzmu4.xyyilfv.x1iyjqo2.xa1v5g2 span[data-icon="wds-ic-send-filled"]'
-    ]
-
-
 # DEFAULT APP VALUES
     
     # Value used for wait.until
@@ -59,6 +13,10 @@ GUI_THEME = 'solar'
     # Path
 SHEET_PATH = 'sheet.xlsx'
 ICON_PATH = 'zapline.ico'
+
+    # Remote Selectors (GitHub Raw / Gist URL for selectors.json)
+REMOTE_SELECTORS_URL = ''
+SELECTORS_TIMEOUT = 3 # Fast network timeout in seconds
 
     # Media Types
 IMAGE_TYPES = '*.xbm *.tif *.jfif *.jfif *.pjp *.apng *.jpe *.jpeg *.heif *.ico *.tiff *.webp *.svgz *.jpg *.heic *.gif *.svg *.png *.bmp *.pjpeg *.avif'

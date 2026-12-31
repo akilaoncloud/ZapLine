@@ -1,0 +1,27 @@
+{
+  "NEW_CHAT": "span[data-testid=\"new-chat-prefetch-wrapper\"]",
+  "SEARCH_BAR_CLEAN_BUTTON": "#app div[data-testid=\"new-chat-drawer\"] div[dir=\"ltr\"] button span[aria-hidden=\"true\"]",
+  "SEARCH_BAR": "#app div[data-testid=\"new-chat-drawer\"] input[role=\"textbox\"]:not(div[id=\"side\"] *)",
+  "CHAT_LIST": "#app div[data-testid=\"new-chat-drawer\"] div[role=\"button\"]",
+  "SEARCH_FAIL": "#app div[data-testid=\"new-chat-drawer\"] div[data-testid=\"search-no-results-without-keyword-container\"]",
+  "SEARCH_LOADING": "#app div[data-testid=\"new-chat-drawer\"] span[data-testid=\"loading-spinner\"]",
+  "MAIN_TEXT_INPUT": "#main footer div[data-testid=\"conversation-compose-box-input\"]",
+  "MAIN_SEND_BUTTON": [
+    "button[aria-label=\"Enviar\"]",
+    "#main footer span[data-icon=\"wds-ic-send-filled\"]"
+  ],
+  "ATTACH_PLUS_BUTTON": [
+    "button[aria-label=\"Anexar\"]",
+    "span[data-icon=\"plus-rounded\"]"
+  ],
+  "IMG_VID_CATEGORY_BUTTON": "#app div[role=\"menu\"] button[role=\"menuitem\"]:nth-of-type(2)",
+  "IMG_VID_INPUT": "input[accept=\"image/*,video/mp4,video/3gpp,video/quicktime,video/webm,video/x-matroska\"]",
+  "AUDIO_CATEGORY_BUTTON": "#app div[role=\"menu\"] button[role=\"menuitem\"]:nth-of-type(4)",
+  "AUDIO_INPUT": "input[accept=\"audio/wav,audio/mp3,audio/ogg,audio/aac,audio/mpeg\"]",
+  "FILE_CATEGORY_BUTTON": "#app div[role=\"menu\"] button[role=\"menuitem\"]:nth-of-type(1)",
+  "FILE_INPUT": "input[accept=\"*\"]",
+  "ATTACHMENT_SEND_BUTTON": [
+    "div[aria-label*=\"Enviar\"][aria-label*=\"selecionado\"]",
+    "div[aria-label*=\"Enviar\"]"
+  ]
+}

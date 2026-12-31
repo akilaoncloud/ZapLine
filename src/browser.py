@@ -1,6 +1,7 @@
 from selenium import webdriver  # pip install selenium
 
 from selenium.common.exceptions import *
+import requests
 from requests.exceptions import ConnectionError #pip install requests
 
 from selenium.webdriver.chrome.options import Options
@@ -19,6 +20,7 @@ import os
 
 from settings import *
 from behavior import *
+from css_selectors import *
 
 # Forces Selenium Manager to always provision "Chrome for Testing" — a
 # dedicated, non-auto-updating Chrome build made for automation — instead
@@ -27,6 +29,25 @@ from behavior import *
 # browser (or version) is or isn't installed.
 os.environ['SE_FORCE_BROWSER_DOWNLOAD'] = 'true'
 PROFILE_DIR = os.path.join(os.path.expanduser('~'), '.zapline', 'browser-profile')
+
+def _is_whatsapp_reachable(timeout=3):
+    """Verifica conectividade real com o WhatsApp Web via HTTP HEAD leve."""
+    try:
+        response = requests.head('https://web.whatsapp.com/', timeout=timeout, allow_redirects=True)
+        return response.status_code < 500
+    except requests.RequestException:
+        return False
+
+def _wait_for_selector(wait_obj, condition, selector_name, selector_value):
+    """Aguarda um elemento e registra o nome exato do seletor caso falhe."""
+    try:
+        return wait_obj.until(condition)
+    except (TimeoutException, NoSuchElementException, InvalidSelectorException) as exc:
+        logging.error(
+            f"[SELECTOR ERROR] Falha ao localizar o seletor '{selector_name}' "
+            f"(valor: {selector_value!r}) - {type(exc).__name__}"
+        )
+        raise
 
 class Browser:
 
@@ -76,7 +97,12 @@ class Browser:
             wait = WebDriverWait(driver, WAIT_TIME, ignored_exceptions=ignore) # Tolerates x seconds
 
             # SYNC_TIME minutes to sync your WhatsApp
-            WebDriverWait(driver, SYNC_TIME).until(EC.element_to_be_clickable((By.CSS_SELECTOR, NEW_CHAT)))
+            _wait_for_selector(
+                WebDriverWait(driver, SYNC_TIME),
+                EC.element_to_be_clickable((By.CSS_SELECTOR, NEW_CHAT)),
+                'NEW_CHAT',
+                NEW_CHAT,
+            )
 
         except ConnectionError: # Internet error
         
@@ -112,7 +138,12 @@ class Browser:
         humanWait(speed)
 
     def writeMessage(self, message):
-        text_field = wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, MAIN_TEXT_INPUT)))
+        text_field = _wait_for_selector(
+            wait,
+            EC.element_to_be_clickable((By.CSS_SELECTOR, MAIN_TEXT_INPUT)),
+            'MAIN_TEXT_INPUT',
+            MAIN_TEXT_INPUT,
+        )
 
         text_field.send_keys(Keys.CONTROL + "a")
         sleep(random.uniform(0.25,0.35))
@@ -133,11 +164,14 @@ class Browser:
         text_field.click()
 
     def insertAttachment(self, path, type):
-        attach_btt = wait.until(
+        attach_btt = _wait_for_selector(
+            wait,
             EC.any_of(
                 EC.element_to_be_clickable((By.CSS_SELECTOR, ATTACH_PLUS_BUTTON[0])),
                 EC.element_to_be_clickable((By.CSS_SELECTOR, ATTACH_PLUS_BUTTON[1]))
-            )
+            ),
+            'ATTACH_PLUS_BUTTON',
+            ATTACH_PLUS_BUTTON,
         )
         humanWait(speed)
         attach_btt.click()
@@ -145,24 +179,27 @@ class Browser:
 
         match type:
             case 1:
-                wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, IMG_VID_CATEGORY_BUTTON))).click()
+                _wait_for_selector(wait, EC.visibility_of_element_located((By.CSS_SELECTOR, IMG_VID_CATEGORY_BUTTON)), 'IMG_VID_CATEGORY_BUTTON', IMG_VID_CATEGORY_BUTTON).click()
                 humanWait(speed)
-                wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, IMG_VID_INPUT))).send_keys(path)
+                _wait_for_selector(wait, EC.presence_of_element_located((By.CSS_SELECTOR, IMG_VID_INPUT)), 'IMG_VID_INPUT', IMG_VID_INPUT).send_keys(path)
             case 2:
-                wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, AUDIO_CATEGORY_BUTTON))).click()
+                _wait_for_selector(wait, EC.visibility_of_element_located((By.CSS_SELECTOR, AUDIO_CATEGORY_BUTTON)), 'AUDIO_CATEGORY_BUTTON', AUDIO_CATEGORY_BUTTON).click()
                 humanWait(speed)
-                wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, AUDIO_INPUT))).send_keys(path)
+                _wait_for_selector(wait, EC.presence_of_element_located((By.CSS_SELECTOR, AUDIO_INPUT)), 'AUDIO_INPUT', AUDIO_INPUT).send_keys(path)
             case 3:
-                wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, FILE_CATEGORY_BUTTON))).click()
+                _wait_for_selector(wait, EC.visibility_of_element_located((By.CSS_SELECTOR, FILE_CATEGORY_BUTTON)), 'FILE_CATEGORY_BUTTON', FILE_CATEGORY_BUTTON).click()
                 humanWait(speed)
-                wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, FILE_INPUT))).send_keys(path)
+                _wait_for_selector(wait, EC.presence_of_element_located((By.CSS_SELECTOR, FILE_INPUT)), 'FILE_INPUT', FILE_INPUT).send_keys(path)
 
-    def sendIt(self, element):
-        send_btt = wait.until(
+    def sendIt(self, element, selector_name='SEND_BUTTON'):
+        send_btt = _wait_for_selector(
+            wait,
             EC.any_of(
                 EC.element_to_be_clickable((By.CSS_SELECTOR, element[0])),
                 EC.element_to_be_clickable((By.CSS_SELECTOR, element[1]))
-            )
+            ),
+            selector_name,
+            element,
         )
         humanWait(speed)
         send_btt.click()
@@ -178,12 +215,12 @@ class Browser:
             # Verifies if last searched contact was found
             if last_search != 'Not Found':
                 #If it was, it opens the search bar again.
-                wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, NEW_CHAT))).click()
+                _wait_for_selector(wait, EC.element_to_be_clickable((By.CSS_SELECTOR, NEW_CHAT)), 'NEW_CHAT', NEW_CHAT).click()
 
             humanWait(speed)
 
             # Inserts contact number in the search bar
-            wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, SEARCH_BAR))).click()
+            _wait_for_selector(wait, EC.element_to_be_clickable((By.CSS_SELECTOR, SEARCH_BAR)), 'SEARCH_BAR', SEARCH_BAR).click()
             search_bar = driver.switch_to.active_element
             humanType(search_bar, str(contact_number), speed)
 
@@ -191,19 +228,35 @@ class Browser:
             while True: 
 
                 # Searching...
-                try: 
-                    wait.until(
+                try:
+                    if not driver.execute_script('return navigator.onLine'):
+                        logging.warning('Sem conexão com a internet (navigator.onLine = false).')
+                        return CONNECTION_ERROR
+
+                    _wait_for_selector(
+                        wait,
                         EC.any_of(
                             EC.visibility_of_element_located((By.CSS_SELECTOR, SEARCH_LOADING)),
                             EC.visibility_of_element_located((By.CSS_SELECTOR, SEARCH_FAIL)),
-                            EC.visibility_of_element_located((By.CSS_SELECTOR, SEARCH_OFFLINE)),
                             EC.visibility_of_element_located((By.CSS_SELECTOR, CHAT_LIST))
-                        )
+                        ),
+                        'SEARCH_LOADING | SEARCH_FAIL | CHAT_LIST',
+                        {
+                            'SEARCH_LOADING': SEARCH_LOADING,
+                            'SEARCH_FAIL': SEARCH_FAIL,
+                            'CHAT_LIST': CHAT_LIST,
+                        },
                     )
 
                 except StaleElementReferenceException:
                     logging.warning('\n\nStaleElement - Retrying...\n\n')
                     humanWait(speed)
+
+                except TimeoutException:
+                    if not _is_whatsapp_reachable():
+                        logging.warning('WhatsApp Web inacessível durante a busca (HTTP HEAD falhou).')
+                        return CONNECTION_ERROR
+                    raise
 
                 else:
                     if driver.find_elements(By.CSS_SELECTOR, CHAT_LIST):
@@ -212,7 +265,7 @@ class Browser:
                         search = 'loading'
                     elif driver.find_elements(By.CSS_SELECTOR, SEARCH_FAIL):
                         search = 'Not Found'
-                    elif driver.find_elements(By.CSS_SELECTOR, SEARCH_OFFLINE):
+                    elif not driver.execute_script('return navigator.onLine'):
                         search = 'offline'
                     else:
                         search = 'loading'  # security fallback
@@ -222,7 +275,7 @@ class Browser:
 
                     if search == 'Not Found': # No results found for 'contact_number'
                         humanWait(speed)
-                        wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, SEARCH_BAR_CLEAN_BUTTON))).click()
+                        _wait_for_selector(wait, EC.element_to_be_clickable((By.CSS_SELECTOR, SEARCH_BAR_CLEAN_BUTTON)), 'SEARCH_BAR_CLEAN_BUTTON', SEARCH_BAR_CLEAN_BUTTON).click()
                         contact[3].value = '✘'
                         break
 
@@ -230,6 +283,9 @@ class Browser:
                         return CONNECTION_ERROR
                         
                     elif search == 'loading': # Looking for... 
+                        if contact_search_retries % 5 == 0 and not _is_whatsapp_reachable():
+                            logging.warning('WhatsApp Web inacessível durante o carregamento da busca.')
+                            return CONNECTION_ERROR
                         humanWait(speed) # It's still looking if the contact exists or not
                         contact_search_retries+=1
 
@@ -256,19 +312,20 @@ class Browser:
 
                             case 0: # Only message
                                 self.writeMessage(message)
-                                self.sendIt(MAIN_SEND_BUTTON)
+                                self.sendIt(MAIN_SEND_BUTTON, 'MAIN_SEND_BUTTON')
 
                             case 1: # Only attachment
                                 self.insertAttachment(path, type)
-                                self.sendIt(ATTACHMENT_SEND_BUTTON)
+                                self.sendIt(ATTACHMENT_SEND_BUTTON, 'ATTACHMENT_SEND_BUTTON')
 
                             case 2: # Message and attachment
                                 self.writeMessage(message)
                                 humanWait(speed)
                                 self.insertAttachment(path, type)
-                                self.sendIt(ATTACHMENT_SEND_BUTTON)
+                                self.sendIt(ATTACHMENT_SEND_BUTTON, 'ATTACHMENT_SEND_BUTTON')
 
-                        wait.until( # Check if both the send buttons are gone
+                        _wait_for_selector( # Check if both the send buttons are gone
+                            wait,
                             EC.all_of(
                                 EC.any_of(
                                     EC.invisibility_of_element((By.CSS_SELECTOR, ATTACHMENT_SEND_BUTTON[0])),
@@ -279,7 +336,13 @@ class Browser:
                                     EC.invisibility_of_element((By.CSS_SELECTOR, MAIN_SEND_BUTTON[1]))
                                 ),
                                 EC.element_to_be_clickable((By.CSS_SELECTOR, MAIN_TEXT_INPUT))
-                            )
+                            ),
+                            'ATTACHMENT_SEND_BUTTON | MAIN_SEND_BUTTON | MAIN_TEXT_INPUT',
+                            {
+                                'ATTACHMENT_SEND_BUTTON': ATTACHMENT_SEND_BUTTON,
+                                'MAIN_SEND_BUTTON': MAIN_SEND_BUTTON,
+                                'MAIN_TEXT_INPUT': MAIN_TEXT_INPUT,
+                            },
                         )                
                         # [ESC] is pressed, returning to the default screen                    
                         self.resetScreen()

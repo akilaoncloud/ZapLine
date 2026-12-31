@@ -6,16 +6,17 @@ from PyInstaller.utils.hooks import collect_all
 datas_selenium, binaries_selenium, hiddenimports_selenium = collect_all('selenium')
 
 a = Analysis(
-    ['gui.py'],
-    pathex=[],
+    ['src/gui.py'],
+    pathex=['src'],
 
     # Include Selenium binaries only (no manual msedgedriver)
     binaries=binaries_selenium,
 
     # Include project assets and Selenium internal data
     datas=[
-        ('zapline.ico', 'assets'),
-        ('sheet.xlsx', 'assets'),
+        ('assets/zapline.ico', 'assets'),
+        ('assets/sheet.xlsx', 'assets'),
+        ('selectors.json', '.'),
     ] + datas_selenium,
 
     # Required to prevent missing module errors from Selenium dynamic imports
@@ -45,7 +46,7 @@ exe = EXE(
     disable_windowed_traceback=False,
     argv_emulation=False,
     target_arch=None,
-    icon=['zapline.ico'],
+    icon=['assets/zapline.ico'],
 )
 
 coll = COLLECT(

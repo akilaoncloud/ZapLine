@@ -23,11 +23,11 @@ jobs:
           pip install -r requirements.txt
           pip install pyinstaller
 
-      - name: Atualiza a versão em settings.py com base na tag
+      - name: Atualiza a versão em src/settings.py com base na tag
         shell: pwsh
         run: |
           $version = "${{ github.ref_name }}"
-          (Get-Content settings.py) -replace "VERSION = '.*'", "VERSION = '$version'" | Set-Content settings.py
+          (Get-Content src/settings.py) -replace "VERSION = '.*'", "VERSION = '$version'" | Set-Content src/settings.py
 
       - name: Builda o executável
         run: pyinstaller ZapLine.spec
