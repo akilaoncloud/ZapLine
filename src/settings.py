@@ -6,7 +6,7 @@ WAIT_TIME = 10
 SYNC_TIME = 600
 
     # GUI Style
-VERSION = "v1.4.2"
+VERSION = "v1.4.3"
 GUI_TITLE = f'Zapline - {VERSION}'
 GUI_THEME = 'solar'
 
@@ -15,7 +15,7 @@ SHEET_PATH = 'sheet.xlsx'
 ICON_PATH = 'zapline.ico'
 
     # Remote Selectors (GitHub Raw / Gist URL for selectors.json)
-REMOTE_SELECTORS_URL = 'https://gist.githubusercontent.com/akilaoncloud/977de50d5cb81a4e6e7e76abb2a5ab0f/raw/6a013dc4f0c93c0686544168d10447444647aca1/selectors.json'
+REMOTE_SELECTORS_URL = 'https://raw.githubusercontent.com/akilaoncloud/ZapLine/refs/heads/main/selectors.json'
 SELECTORS_TIMEOUT = 3 # Fast network timeout in seconds
 
     # Media Types

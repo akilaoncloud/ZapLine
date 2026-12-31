@@ -1,15 +1,17 @@
 import json
 import logging
 import os
+import sys
 import requests
 
 from settings import REMOTE_SELECTORS_URL, SELECTORS_TIMEOUT
 
 # Arquivo local bundled junto ao projeto (fallback principal)
-BUNDLED_SELECTORS_PATH = os.path.join(
+BASE_DIR = getattr(
+    sys, '_MEIPASS',
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-    'selectors.json',
 )
+BUNDLED_SELECTORS_PATH = os.path.join(BASE_DIR, 'selectors.json')
 
 # Arquivo de cache salvo na pasta do usuário (garante escrita mesmo no .exe)
 CACHE_SELECTORS_PATH = os.path.join(
