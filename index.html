@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZapLine | Envio de mensagens</title>
+<meta name="description" content="Envie mensagens e anexos para os contatos de uma planilha pelo WhatsApp Web.">
+<link rel="icon" type="image/ico" href="assets/zapline.ico">
+<style>
+:root{--bg:#002b36;--panel:#073642;--line:#14505e;--text:#eef3f3;--muted:#9db4b8;--gold:#b58900;--on-gold:#001e26}
+@media (prefers-color-scheme:light){:root{--bg:#fdf6e3;--panel:#eee8d5;--line:#d8d0b8;--text:#073642;--muted:#506b73}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:17px/1.6 "Segoe UI",system-ui,sans-serif}
+main{max-width:960px;margin:auto;padding:96px 20px 56px}
+h1{font-size:clamp(2rem,5.5vw,3.4rem);line-height:1.15;font-weight:600;max-width:17ch}
+h2{font-size:1.4rem;font-weight:600;margin:64px 0 16px}
+p{color:var(--muted);max-width:60ch}
+.lead{margin:18px 0 28px;font-size:1.15rem}
+.btn{display:inline-block;background:var(--gold);color:var(--on-gold);padding:13px 24px;border-radius:4px;font-weight:600;text-decoration:none}
+.btn:hover{filter:brightness(1.12)}
+a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+small{display:block;margin-top:10px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:22px}
+.panel h3{font-size:1.05rem;margin-bottom:6px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tags span{background:var(--gold);color:var(--on-gold);border-radius:3px;padding:2px 12px;font-size:.9rem}
+ol{padding-left:22px}
+li{margin-bottom:8px}
+.problema{border-bottom:1px solid var(--line);padding:14px 0}
+.problema h3{font-size:1rem}
+.problema p{margin-top:8px}
+footer{margin-top:64px;color:var(--muted);font-size:.9rem}
+footer a{color:inherit}
+header{margin-top:60px;margin-bottom:110px;position:relative;padding-bottom:8px}
+.raio{display:block;background:var(--gold);-webkit-mask:url(assets/zapline.ico) center/contain no-repeat;mask:url(assets/zapline.ico) center/contain no-repeat}
+.enfeite{position:absolute;right:0;top:0;width:270px;height:276px;opacity:.9}
+@media (max-width:820px){.enfeite{display:none}}
+body{background-image:radial-gradient(700px 420px at 85% 0,rgba(181,137,0,.14),transparent);background-repeat:no-repeat}
+.panel{border-top:3px solid var(--gold)}
+.btn{box-shadow:0 6px 20px rgba(181,137,0,.28);transition:transform .15s,filter .15s}
+.btn:hover{transform:translateY(-2px)}
+h1{max-width:15ch}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+  <span class="raio enfeite" aria-hidden="true"></span>
+  <h1>ZapLine</h1>
+  <p class="lead">Envie suas mensagens pelo WhatsApp Web</p>
+  <a class="btn" id="baixar" href="https://github.com/akilaoncloud/ZapLine/releases/latest">Baixar para Windows</a>
+  <small id="versao">Versão mais recente, 64 bits</small>
+  </header>
+
+  <h2>Como funciona</h2>
+  <div class="grid">
+    <div class="panel"><h3>Escreva a mensagem</h3><p>Monte sua lista de contatos e digite o texto que vão receber.</p></div>
+    <div class="panel"><h3>Adicione um anexo</h3><p>É opcional, e pode ir sozinho ou com a mensagem.</p>
+      <div class="tags"><span>Imagem</span><span>Vídeo</span><span>Áudio</span><span>Documentos</span></div></div>
+    <div class="panel"><h3>Sincronize e inicie</h3><p>Conecte seu telefone pelo QR code, escolha a lista de envio e clique em Iniciar.</p></div>
+  </div>
+
+  <h2>Instalação</h2>
+  <ol>
+    <li>Baixe o arquivo compactado, extraia e execute o <strong>ZapLine</strong>.</li>
+    <li>Não exclua a pasta <strong>_internal</strong>, ela é necessária.</li>
+    <li>De preferência, deixe o programa em Downloads, Documentos ou Área de Trabalho.</li>
+    <li>Na primeira execução, fique conectado à internet: o ZapLine baixa o próprio navegador (Chrome for Testing).</li>
+  </ol>
+
+  <h2>Solução de problemas</h2>
+  <div class="problema"><h3>“O Windows protegeu o computador”</h3><p>Clique em “Mais informações” e depois em “Executar assim mesmo”.</p></div>
+  <div class="problema"><h3>O envio parou com erro</h3><p>Consulte em _internal > assets > session.log, gerado a cada execução.</p></div>
+
+  <footer><a href="https://github.com/akilaoncloud/ZapLine">Código no GitHub</a></footer>
+</main>
+<script>
+fetch('https://api.github.com/repos/akilaoncloud/ZapLine/releases/latest')
+  .then(r => r.ok ? r.json() : Promise.reject())
+  .then(rel => {
+    const zip = rel.assets.find(a => a.name.endsWith('.zip'));
+    if (!zip) return;
+    document.getElementById('baixar').href = zip.browser_download_url;
+    document.getElementById('versao').textContent = 'Versão ' + rel.tag_name + ', Windows 64 bits';
+  })
+  .catch(() => {});
+</script>
+</body>
+</html>
